@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #0F2A22;
+  --color-forest-elevated: #173C31;
+  --color-sage: #D8E3DC;
+  --color-sage-muted: #9FB3A7;
+  --color-hotpink: #FF2E88;
+}
+
+html {
+  scroll-behavior: smooth;
+}

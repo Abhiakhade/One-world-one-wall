@@ -2,12 +2,68 @@
 
 @theme {
   --color-forest: #0F2A22;
-  --color-forest-elevated: #173C31;
+  --color-forest-deep: #0A1E18;
+  --color-forest-elevated: #14362C;
+  --color-forest-soft: #1B4337;
+
   --color-sage: #D8E3DC;
-  --color-sage-muted: #9FB3A7;
+  --color-sage-muted: #9EB3A7;
+  --color-sage-dim: #6F877A;
+
   --color-hotpink: #FF2E88;
+  --color-hotpink-hover: #E62277;
+  --color-hotpink-soft: rgba(255, 46, 136, 0.14);
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  --shadow-glass: 0 8px 32px rgba(4, 14, 11, 0.35);
+  --shadow-pink-glow: 0 0 24px rgba(255, 46, 136, 0.25);
+
+  --radius-card: 1rem;
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-forest);
+    color: var(--color-sage);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-hotpink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .owow-glass {
+    @apply rounded-2xl border border-sage/15 bg-forest-elevated/75 backdrop-blur-md shadow-[var(--shadow-glass)];
+  }
+
+  .owow-btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-hotpink px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-hotpink-hover hover:shadow-[var(--shadow-pink-glow)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm;
+  }
+
+  .owow-btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-sage/20 bg-forest/60 px-4 py-2.5 text-xs font-medium text-sage transition hover:border-sage/45 hover:bg-forest-soft/60 active:scale-[0.98] sm:text-sm;
+  }
+
+  .owow-input {
+    @apply w-full rounded-xl border border-sage/20 bg-forest/80 px-3.5 py-2.5 text-sm text-sage placeholder:text-sage-dim transition focus:border-hotpink focus:outline-none;
+  }
+
+  .owow-eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-hotpink;
+  }
 }

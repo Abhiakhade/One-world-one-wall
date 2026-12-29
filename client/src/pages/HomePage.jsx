@@ -4,7 +4,10 @@ import MainLayout from "../layouts/MainLayout";
 import EarthCanvas from "../components/EarthCanvas";
 import TopTenCarousel from "../components/TopTenCarousel";
 import GlobalMapPanel from "../components/GlobalMapPanel";
+import AuthModal from "../components/AuthModal";
+import DashboardSection from "./DashboardSection";
 import { useCampaignLive } from "../hooks/useCampaignLive";
+import { useAuth } from "../context/AuthContext";
 
 const STEPS = [
   {
@@ -45,8 +48,10 @@ const FAQS = [
 ];
 
 export default function HomePage() {
+  const { user } = useAuth();
   const { data, loading, error } = useCampaignLive();
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
 
   const stats = data?.stats;
   const pricing = data?.pricing;
@@ -55,14 +60,31 @@ export default function HomePage() {
     (p) => !selectedCountry || p.country_code === selectedCountry,
   );
 
-  const scrollTo = (id) =>
+  const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleJoinClick = () => {
+    if (user) {
+      scrollTo("dashboard");
+      return;
+    }
+    setAuthOpen(true);
+  };
 
   return (
     <MainLayout
-      onJoinClick={() => scrollTo("final-cta")}
-      onAuthClick={() => scrollTo("about")}
+      onJoinClick={handleJoinClick}
+      onAuthClick={() => {
+        if (user) {
+          scrollTo("dashboard");
+        } else {
+          setAuthOpen(true);
+        }
+      }}
     >
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+
       {/* 3.2 Hero & 3.3 Live Stats */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
         <motion.div
@@ -79,9 +101,11 @@ export default function HomePage() {
                 ? "Polling fallback active"
                 : "Live Supabase state"}
           </p>
+
           <h1 className="text-4xl font-bold tracking-tight text-sage sm:text-6xl">
             {settings?.brand_name || "ONE WORLD. ONE WALL."}
           </h1>
+
           <p className="max-w-2xl text-lg text-sage-muted">
             {settings?.hero_subtitle ||
               "Every person has a story. Every participation adds another place to our global wall."}
@@ -90,14 +114,15 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => scrollTo("final-cta")}
+              onClick={handleJoinClick}
               className="rounded-xl bg-hotpink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              Join Now{" "}
+              {user ? "Open Dashboard" : "Join Now"}{" "}
               {pricing
                 ? `· ₹${pricing.nextFeeInr.toLocaleString("en-IN")}`
                 : ""}
             </button>
+
             <button
               type="button"
               onClick={() => scrollTo("wall")}
@@ -153,6 +178,9 @@ export default function HomePage() {
           />
         </div>
       </section>
+
+      {/* Authenticated Participant Dashboard */}
+      <DashboardSection />
 
       {/* 3.4 Top 10 Carousel */}
       <TopTenCarousel
@@ -305,10 +333,10 @@ export default function HomePage() {
           </p>
           <button
             type="button"
-            onClick={() => scrollTo("top")}
+            onClick={handleJoinClick}
             className="mt-6 rounded-xl bg-hotpink px-6 py-3 text-sm font-semibold text-white"
           >
-            Become a Participant
+            {user ? "Go to Dashboard" : "Become a Participant"}
           </button>
         </div>
       </section>

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { fetchHomepageData } from "../services/api";
 
+const REALTIME_ENABLED =
+  import.meta.env.VITE_ENABLE_SUPABASE_REALTIME === "true";
+
 export function useCampaignLive(pollIntervalMs = 20000) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,7 +27,7 @@ export function useCampaignLive(pollIntervalMs = 20000) {
     const timer = window.setInterval(refresh, pollIntervalMs);
 
     let channel;
-    if (supabase) {
+    if (REALTIME_ENABLED && supabase) {
       channel = supabase
         .channel("owow-public-wall")
         .on(
@@ -37,7 +40,12 @@ export function useCampaignLive(pollIntervalMs = 20000) {
           { event: "*", schema: "public", table: "campaign_sequences" },
           () => refresh(),
         )
-        .subscribe();
+        .subscribe((status) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            supabase.removeChannel(channel);
+            channel = null;
+          }
+        });
     }
 
     return () => {

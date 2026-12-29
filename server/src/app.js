@@ -7,6 +7,10 @@ import healthRoutes from "./routes/health.routes.js";
 import campaignRoutes from "./routes/campaign.routes.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import participantRoutes from "./routes/participant.routes.js";
+import pricingRoutes from "./routes/pricing.routes.js";
+import guestRoutes from "./routes/guest.routes.js";
+// ...
 
 const app = express();
 
@@ -37,6 +41,10 @@ app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/health", healthRoutes);
 app.use("/api/campaign", campaignRoutes);
+app.use("/api/participants", participantRoutes);
+app.use("/api/pricing", pricingRoutes);
+app.use("/api/guest", guestRoutes);
+
 
 app.use(notFound);
 app.use(errorHandler);
